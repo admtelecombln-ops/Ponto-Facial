@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2563eb">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<title>Ponto Facial</title>
+<style>
+:root{
+  --bg:#f1f5f9;--card:#fff;--text:#0f172a;--muted:#64748b;--border:#e2e8f0;
+  --primary:#2563eb;--primary-text:#fff;--danger:#dc2626;--ok:#16a34a;--warn:#d97706;--input:#fff;
+}
+:root[data-theme="dark"]{
+  --bg:#0b1220;--card:#131c2e;--text:#e5e7eb;--muted:#94a3b8;--border:#243049;
+  --primary:#3b82f6;--primary-text:#fff;--danger:#f87171;--ok:#4ade80;--warn:#fbbf24;--input:#0f172a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);-webkit-tap-highlight-color:transparent}
+h1,h2,h3{margin:0 0 .5rem}
+button,input,select{font:inherit;color:inherit}
+input,select{background:var(--input);border:1px solid var(--border);border-radius:10px;padding:.65rem .75rem;width:100%}
+input:focus,select:focus{outline:2px solid var(--primary);outline-offset:-1px}
+label{display:block;font-size:.85rem;color:var(--muted);margin:.7rem 0 .25rem}
+.btn{background:var(--primary);color:var(--primary-text);border:0;border-radius:10px;padding:.65rem 1rem;cursor:pointer;font-weight:600}
+.btn.sec{background:transparent;color:var(--text);border:1px solid var(--border)}
+.btn.danger{background:var(--danger);color:#fff}
+.btn.sm{padding:.35rem .6rem;font-size:.85rem}
+.btn:disabled{opacity:.5;cursor:default}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.1rem}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}
+.muted{color:var(--muted)}
+.hidden{display:none!important}
+.center{min-height:100%;display:flex;align-items:center;justify-content:center;padding:1rem}
+.auth{width:100%;max-width:400px}
+.logo{max-height:64px;max-width:200px;object-fit:contain}
+.err{color:var(--danger);font-size:.9rem;margin-top:.6rem;min-height:1.2em}
+.link{color:var(--primary);cursor:pointer;background:none;border:0;padding:0;text-decoration:underline}
+
+/* app */
+.topbar{display:flex;align-items:center;gap:.8rem;padding:.7rem 1rem;background:var(--card);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:5}
+.topbar .spacer{flex:1}
+.tabs{display:flex;gap:.3rem;overflow-x:auto;padding:.6rem 1rem 0}
+.tab{border:0;background:transparent;color:var(--muted);padding:.55rem .9rem;border-radius:10px;cursor:pointer;white-space:nowrap;font-weight:600}
+.tab.on{background:var(--primary);color:var(--primary-text)}
+main{padding:1rem;max-width:1100px;margin:0 auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{padding:.5rem .45rem;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:.8rem}
+.tablewrap{overflow-x:auto}
+.chip{display:inline-block;padding:.1rem .45rem;border-radius:99px;font-size:.78rem;border:1px solid var(--border);margin:.1rem .15rem .1rem 0;background:var(--bg)}
+.chip.man{border-color:var(--warn)}
+.chip button{border:0;background:none;color:var(--danger);cursor:pointer;padding:0 0 0 .3rem}
+.avatar{width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--border)}
+.pill{padding:.1rem .5rem;border-radius:99px;font-size:.78rem;font-weight:600}
+.pill.ok{color:var(--ok);border:1px solid var(--ok)}
+.pill.warn{color:var(--warn);border:1px solid var(--warn)}
+.stat{font-size:1.8rem;font-weight:700}
+
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:1rem;z-index:50}
+.modal{background:var(--card);border-radius:16px;padding:1.2rem;width:100%;max-width:520px;max-height:92vh;overflow:auto;border:1px solid var(--border)}
+video{width:100%;border-radius:12px;background:#000;transform:scaleX(-1);max-height:55vh;object-fit:cover}
+canvas.snap{display:none}
+
+/* kiosk */
+#kiosk{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:1.5rem;text-align:center}
+#clock{font-size:clamp(3rem,14vw,7rem);font-weight:800;letter-spacing:-.03em;line-height:1}
+.bigbtn{font-size:1.5rem;padding:1.2rem 3rem;border-radius:20px}
+.recent{width:100%;max-width:440px;text-align:left}
+.recent div{padding:.45rem 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:.5rem}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:.7rem 1.1rem;border-radius:12px;z-index:99;max-width:90vw}
+.ring{border:4px solid var(--border);border-radius:16px;padding:2px}
+.ring.ok{border-color:var(--ok)}
+@media (max-width:560px){.grid2,.grid4{grid-template-columns:1fr 1fr}}
+@media print{
+  body{background:#fff;color:#000}
+  .topbar,.tabs,.noprint,.toast{display:none!important}
+  .card{border:0;padding:0}
+  :root{--text:#000;--muted:#444;--border:#bbb;--card:#fff;--bg:#fff}
+}
+</style>
+</head>
+<body>
+
+<div id="root"></div>
+<div id="modalhost"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/dist/face-api.js"></script>
+<script>
+'use strict';
+/* =====================  DADOS  ===================== */
+const DB_KEY = 'ponto_db_v1', SESSION_KEY = 'ponto_session_v1';
+const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/model/';
+const SLOT_NAMES = ['Entrada', 'Saída almoço', 'Volta almoço', 'Saída'];
+const MATCH_DIST = 0.55; // distância máxima entre rostos (0.6 é o padrão da biblioteca; menor = mais rígido)
+
+const defaultDB = () => ({
+  users: [], employees: [], punches: [], bankAdj: [],
+  settings: { company: '', logo: '', theme: 'system', retention: 6, tolerance: 10, dailyHours: 8, defaultMode: 'auto',
+              defaultSchedule: ['08:00', '12:00', '13:00', '17:00'], cooldown: 1, weekendExtra: true }
+});
+let db = load();
+function load() {
+  try { const d = JSON.parse(localStorage.getItem(DB_KEY)); if (d) return Object.assign(defaultDB(), d, { settings: Object.assign(defaultDB().settings, d.settings || {}) }); } catch (e) {}
+  return defaultDB();
+}
+function save() {
+  try { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+  catch (e) { toast('Armazenamento cheio! Exporte um backup e apague dados antigos.'); }
+}
+function getSession() { try { return JSON.parse(localStorage.getItem(SESSION_KEY)); } catch (e) { return null; } }
+function setSession(s) { s ? localStorage.setItem(SESSION_KEY, JSON.stringify(s)) : localStorage.removeItem(SESSION_KEY); }
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+/* retenção: apaga marcações com mais de N meses */
+function purgeOld() {
+  const m = Math.min(6, Math.max(1, +db.settings.retention || 6));
+  const limit = new Date(); limit.setMonth(limit.getMonth() - m); limit.setDate(1); limit.setHours(0, 0, 0, 0);
+  const old = db.punches.filter(p => new Date(p.ts) < limit);
+  if (!old.length) return;
+  // antes de apagar, passa o saldo desses dias para o "saldo anterior" do banco de horas
+  for (const e of db.employees) {
+    const g = {}; old.filter(p => p.empId === e.id).forEach(p => { const k = dayKey(new Date(p.ts)); (g[k] = g[k] || []).push(p); });
+    for (const k in g) { const [y, mo, d] = k.split('-').map(Number); const c = dayCalc(e, new Date(y, mo - 1, d), g[k]); if (c.bal != null) e.bankBase = (+e.bankBase || 0) + c.bal; }
+  }
+  db.punches = db.punches.filter(p => new Date(p.ts) >= limit);
+  save();
+}
+
+/* =====================  UTILS  ===================== */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const hhmm = d => pad(d.getHours()) + ':' + pad(d.getMinutes());
+const dayKey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const toMin = t => { const [h, m] = (t || '0:0').split(':').map(Number); return h * 60 + m; };
+const fmtDur = m => { const s = m < 0 ? '-' : ''; m = Math.abs(Math.round(m)); return s + pad(Math.floor(m / 60)) + ':' + pad(m % 60); };
+const WD = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+function toast(msg, ms = 3200) {
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t);
+  setTimeout(() => t.remove(), ms);
+}
+async function hash(pw, salt) {
+  const data = new TextEncoder().encode(salt + ':' + pw);
+  if (window.crypto && crypto.subtle) {
+    const b = await crypto.subtle.digest('SHA-256', data);
+    return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+  }
+  let h = 5381; for (const c of data) h = ((h << 5) + h + c) >>> 0; return 'x' + h;
+}
+function genKey() {
+  const a = new Uint8Array(10); crypto.getRandomValues(a);
+  const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const s = [...a].map(x => abc[x % abc.length]).join('');
+  return s.slice(0, 5) + '-' + s.slice(5);
+}
+function modal(html) {
+  const host = $('#modalhost'); const o = document.createElement('div'); o.className = 'overlay';
+  o.innerHTML = '<div class="modal">' + html + '</div>'; host.appendChild(o);
+  o.close = () => { o.dispatchEvent(new Event('close')); o.remove(); };
+  return o;
+}
+function fileToImg(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file); const img = new Image();
+    img.onload = () => res(img); img.onerror = rej; img.src = url;
+  });
+}
+function shrink(src, max = 360) {
+  const w = src.videoWidth || src.naturalWidth || src.width, h = src.videoHeight || src.naturalHeight || src.height;
+  const k = Math.min(1, max / Math.max(w, h)); const c = document.createElement('canvas');
+  c.width = Math.round(w * k); c.height = Math.round(h * k); c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+  return c;
+}
+
+/* =====================  TEMA / LOGO  ===================== */
+const mq = window.matchMedia('(prefers-color-scheme: dark)');
+function applyTheme() {
+  const t = db.settings.theme; const dark = t === 'dark' || (t === 'system' && mq.matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  document.querySelector('meta[name=theme-color]').content = dark ? '#0b1220' : '#2563eb';
+}
+mq.addEventListener('change', applyTheme);
+const logoHtml = (cls = 'logo') => db.settings.logo ? `<img class="${cls}" src="${db.settings.logo}" alt="Logo">` : '';
+
+/* =====================  FACE API  ===================== */
+let modelsReady = null, ssdReady = null;
+function loadModels() {
+  if (!modelsReady) {
+    if (!window.faceapi) return Promise.reject(new Error('Biblioteca de reconhecimento não carregou. Verifique a internet na primeira abertura.'));
+    modelsReady = (async () => {
+      // WebGL é mais rápido, mas falha em alguns aparelhos: cai para CPU
+      try { await faceapi.tf.setBackend('webgl'); await faceapi.tf.ready(); }
+      catch (e) { try { await faceapi.tf.setBackend('cpu'); await faceapi.tf.ready(); } catch (e2) {} }
+      await Promise.all([
+        faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+        faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
+        faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
+      ]);
+    })().catch(e => { modelsReady = null; throw new Error('Não foi possível carregar os modelos de reconhecimento. Verifique a internet e tente de novo.'); });
+  }
+  return modelsReady;
+}
+const loadSsd = () => ssdReady || (ssdReady = faceapi.nets.ssdMobilenetv1.loadFromUri(MODEL_URL).catch(e => { ssdReady = null; throw e; }));
+// detecção ao vivo (câmera do ponto): rápida
+const detOpts = () => new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.4 });
+// detecção no cadastro (foto): tenta com mais tolerância e, se preciso, com o detector SSD (mais preciso)
+async function detectForEnroll(src) {
+  await loadModels();
+  for (const o of [{ inputSize: 416, scoreThreshold: 0.4 }, { inputSize: 608, scoreThreshold: 0.25 }]) {
+    const r = await faceapi.detectSingleFace(src, new faceapi.TinyFaceDetectorOptions(o)).withFaceLandmarks().withFaceDescriptor();
+    if (r) return r;
+  }
+  try {
+    await loadSsd();
+    const r = await faceapi.detectSingleFace(src, new faceapi.SsdMobilenetv1Options({ minConfidence: 0.4 })).withFaceLandmarks().withFaceDescriptor();
+    if (r) return r;
+  } catch (e) { /* sem SSD: segue como não encontrado */ }
+  return null;
+}
+function faceThumb(c, b) { // recorte quadrado em volta do rosto, para o avatar
+  const s = Math.min(Math.max(b.width, b.height) * 1.8, c.width, c.height);
+  const x = Math.max(0, Math.min(b.x + b.width / 2 - s / 2, c.width - s)), y = Math.max(0, Math.min(b.y + b.height / 2 - s / 2, c.height - s));
+  const o = document.createElement('canvas'); o.width = o.height = 240; o.getContext('2d').drawImage(c, x, y, s, s, 0, 0, 240, 240);
+  return o.toDataURL('image/jpeg', 0.8);
+}
+const dist = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) { const d = a[i] - b[i]; s += d * d; } return Math.sqrt(s); };
+const getDescs = e => (e.descs && e.descs.length) ? e.descs : (e.descriptor ? [e.descriptor] : []);
+function matchFace(desc) {
+  let best = null, second = Infinity;
+  for (const e of db.employees) {
+    if (!e.active) continue; const ds = getDescs(e); if (!ds.length) continue;
+    const d = Math.min(...ds.map(x => dist(desc, x)));
+    if (!best || d < best.d) { if (best) second = best.d; best = { e, d }; } else if (d < second) second = d;
+  }
+  if (best && best.d < MATCH_DIST && (second - best.d > 0.04 || second === Infinity)) return best.e;
+  return null;
+}
+async function startCam(video) {
+  if (!navigator.mediaDevices?.getUserMedia) throw new Error('Câmera indisponível. Use HTTPS ou localhost.');
+  const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+  video.srcObject = stream; await video.play(); return stream;
+}
+const stopCam = s => s && s.getTracks().forEach(t => t.stop());
+
+/* =====================  PONTO  ===================== */
+const empPunchesOn = (empId, key) => db.punches.filter(p => p.empId === empId && dayKey(new Date(p.ts)) === key).sort((a, b) => a.ts.localeCompare(b.ts));
+const empSchedule = e => (e.mode || db.settings.defaultMode) === 'fixed' ? (e.schedule && e.schedule.length === 4 ? e.schedule : db.settings.defaultSchedule) : null;
+function nextSlot(emp, now) {
+  const today = empPunchesOn(emp.id, dayKey(now));
+  const used = new Set(today.map(p => p.slot));
+  const last = today.length ? Math.max(...today.map(p => p.slot)) : -1;
+  if (used.size >= 4 || last >= 3) return -1;
+  const sched = empSchedule(emp);
+  if (!sched) return last + 1;                       // automático: sequência
+  const mins = now.getHours() * 60 + now.getMinutes(); // fixo: slot mais próximo do horário configurado
+  let best = last + 1, bd = Infinity;
+  for (let i = last + 1; i < 4; i++) { const d = Math.abs(mins - toMin(sched[i])); if (d < bd) { bd = d; best = i; } }
+  return best;
+}
+function registerPunch(emp) {
+  const now = new Date(); const today = empPunchesOn(emp.id, dayKey(now));
+  const lastP = today[today.length - 1];
+  if (lastP && now - new Date(lastP.ts) < db.settings.cooldown * 60000) return { error: 'Ponto já registrado há instantes (' + hhmm(new Date(lastP.ts)) + ').' };
+  const slot = nextSlot(emp, now);
+  if (slot < 0) return { error: 'Os 4 registros de hoje já foram feitos.' };
+  const p = { id: uid(), empId: emp.id, ts: now.toISOString(), slot, via: 'face' };
+  db.punches.push(p); purgeOld(); save();
+  return { punch: p };
+}
+
+/* =====================  TELAS  ===================== */
+const root = $('#root');
+let session = getSession();
+let kioskTimer = null;
+
+function route() {
+  clearInterval(kioskTimer); applyTheme();
+  if (!db.users.length) return viewSetup();
+  const u = session && db.users.find(x => x.id === session.userId);
+  if (!u) { session = null; setSession(null); return viewLogin(); }
+  return session.kiosk ? viewKiosk() : viewAdmin(u);
+}
+
+/* ---------- Primeiro acesso ---------- */
+function viewSetup() {
+  root.innerHTML = `<div class="center"><div class="card auth">
+    <div style="text-align:center"><img src="icon.svg" width="56" height="56" style="border-radius:14px"></div>
+    <h2 style="text-align:center;margin-top:.6rem">Bem-vindo ao Ponto Facial</h2>
+    <p class="muted" style="text-align:center;margin-top:0">Crie a conta do gestor (administrador).</p>
+    <form id="f">
+      <label>Nome completo</label><input name="name" required>
+      <label>Usuário (login)</label><input name="username" required autocapitalize="none" autocomplete="username">
+      <label>E-mail (para recuperar a senha)</label><input name="email" type="email" placeholder="opcional, mas recomendado">
+      <label>Senha (mín. 6 caracteres)</label><input name="password" type="password" minlength="6" required autocomplete="new-password">
+      <div class="err" id="err"></div>
+      <button class="btn" style="width:100%;margin-top:.4rem">Criar conta e entrar</button>
+    </form></div></div>`;
+  $('#f').onsubmit = async ev => {
+    ev.preventDefault(); const f = Object.fromEntries(new FormData(ev.target));
+    const u = await makeUser(f, 'admin'); db.users.push(u.user); save();
+    session = { userId: u.user.id, kiosk: false }; setSession(session);
+    showRecoveryKey(u.key, route);
+  };
+}
+async function makeUser(f, role) {
+  const salt = uid(), key = genKey();
+  return {
+    key, user: {
+      id: uid(), name: f.name.trim(), username: f.username.trim().toLowerCase(), email: (f.email || '').trim().toLowerCase(), role,
+      salt, pass: await hash(f.password, salt), recSalt: salt, rec: await hash(key, salt)
+    }
+  };
+}
+function showRecoveryKey(key, done) {
+  const m = modal(`<h3>Chave de recuperação</h3>
+    <p>Guarde esta chave. Se esquecer a senha, ela (junto com o e-mail cadastrado) permite criar uma nova.</p>
+    <div class="card" style="text-align:center;font-size:1.6rem;font-weight:800;letter-spacing:.08em;user-select:all">${key}</div>
+    <p class="muted" style="font-size:.85rem">Ela só aparece agora. Anote ou tire print.</p>
+    <button class="btn" style="width:100%" id="ok">Já guardei</button>`);
+  $('#ok', m).onclick = () => { m.close(); done && done(); };
+}
+
+/* ---------- Login ---------- */
+function viewLogin() {
+  root.innerHTML = `<div class="center"><div class="card auth">
+    <div style="text-align:center">${logoHtml() || '<img src="icon.svg" width="56" height="56" style="border-radius:14px">'}</div>
+    <h2 style="text-align:center;margin-top:.6rem">${esc(db.settings.company || 'Ponto Facial')}</h2>
+    <form id="f">
+      <label>Usuário</label><input name="username" required autocapitalize="none" autocomplete="username">
+      <label>Senha</label><input name="password" type="password" required autocomplete="current-password">
+      <div class="err" id="err"></div>
+      <button class="btn" style="width:100%">Entrar</button>
+    </form>
+    <p style="text-align:center;margin-bottom:0"><button class="link" id="forgot">Esqueci minha senha</button></p>
+  </div></div>`;
+  $('#f').onsubmit = async ev => {
+    ev.preventDefault(); const f = Object.fromEntries(new FormData(ev.target));
+    const u = db.users.find(x => x.username === f.username.trim().toLowerCase());
+    if (!u || await hash(f.password, u.salt) !== u.pass) { $('#err').textContent = 'Usuário ou senha incorretos.'; return; }
+    session = { userId: u.id, kiosk: false }; setSession(session); route();
+  };
+  $('#forgot').onclick = viewRecover;
+}
+function viewRecover() {
+  const m = modal(`<h3>Recuperar senha</h3>
+    <p class="muted" style="margin-top:0">Informe o e-mail cadastrado e a chave de recuperação.</p>
+    <form id="f">
+      <label>E-mail cadastrado</label><input name="email" type="email" required>
+      <label>Chave de recuperação</label><input name="key" required placeholder="XXXXX-XXXXX" autocapitalize="characters">
+      <label>Nova senha</label><input name="password" type="password" minlength="6" required autocomplete="new-password">
+      <div class="err" id="err"></div>
+      <div class="row" style="margin-top:.6rem"><button class="btn">Redefinir</button><button type="button" class="btn sec" id="c">Cancelar</button></div>
+    </form>
+    <p class="muted" style="font-size:.82rem">Perdeu a chave? Peça a outro gestor para redefinir sua senha em Usuários.</p>`);
+  $('#c', m).onclick = m.close;
+  $('#f', m).onsubmit = async ev => {
+    ev.preventDefault(); const f = Object.fromEntries(new FormData(ev.target));
+    const u = db.users.find(x => x.email && x.email === f.email.trim().toLowerCase());
+    if (!u || await hash(f.key.trim().toUpperCase(), u.recSalt) !== u.rec) { $('#err', m).textContent = 'E-mail ou chave inválidos.'; return; }
+    u.salt = uid(); u.pass = await hash(f.password, u.salt); save(); m.close(); toast('Senha alterada. Faça login.');
+  };
+}
+
+/* ---------- Admin ---------- */
+let tab = 'hoje';
+function viewAdmin(user) {
+  const tabs = [['hoje', 'Hoje'], ['func', 'Funcionários'], ['rel', 'Relatório mensal'], ['banco', 'Banco de horas'], ['users', 'Usuários'], ['cfg', 'Configurações']];
+  root.innerHTML = `
+  <div class="topbar">${logoHtml()}<strong>${esc(db.settings.company || 'Ponto Facial')}</strong><span class="spacer"></span>
+    <button class="btn" id="kioskbtn">Abrir modo ponto</button>
+    <button class="btn sec" id="out">Sair</button></div>
+  <div class="tabs noprint">${tabs.map(t => `<button class="tab ${t[0] === tab ? 'on' : ''}" data-t="${t[0]}">${t[1]}</button>`).join('')}</div>
+  <main id="main"></main>`;
+  $('#out').onclick = () => { session = null; setSession(null); route(); };
+  $('#kioskbtn').onclick = () => { if (!db.employees.some(e => e.active && getDescs(e).length)) return toast('Cadastre ao menos um funcionário com foto antes.'); session.kiosk = true; setSession(session); route(); };
+  root.querySelectorAll('.tab').forEach(b => b.onclick = () => { tab = b.dataset.t; viewAdmin(user); });
+  ({ hoje: tabHoje, func: tabFunc, rel: tabRel, banco: tabBanco, users: tabUsers, cfg: tabCfg })[tab](user);
+}
+
+function tabHoje() {
+  const now = new Date(), key = dayKey(now);
+  const act = db.employees.filter(e => e.active);
+  const rows = act.map(e => {
+    const ps = empPunchesOn(e.id, key);
+    return `<tr><td>${esc(e.name)}</td>${[0, 1, 2, 3].map(s => { const p = ps.find(x => x.slot === s); return `<td>${p ? hhmm(new Date(p.ts)) : '<span class="muted">--:--</span>'}</td>`; }).join('')}</tr>`;
+  }).join('');
+  $('#main').innerHTML = `<div class="card"><h3>Hoje, ${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()}</h3>
+    <div class="row" style="margin-bottom:.8rem"><div><div class="stat">${act.length}</div><div class="muted">funcionários ativos</div></div>
+    <div style="margin-left:1.5rem"><div class="stat">${act.filter(e => empPunchesOn(e.id, key).length).length}</div><div class="muted">com registro hoje</div></div></div>
+    ${act.length ? `<div class="tablewrap"><table><tr><th>Funcionário</th>${SLOT_NAMES.map(n => `<th>${n}</th>`).join('')}</tr>${rows}</table></div>`
+      : '<p class="muted">Nenhum funcionário cadastrado. Vá em <b>Funcionários</b> para começar.</p>'}</div>`;
+}
+
+/* ---------- Funcionários ---------- */
+function tabFunc() {
+  const rows = db.employees.map(e => `<tr>
+    <td><img class="avatar" src="${e.photo || ''}" alt=""></td>
+    <td><b>${esc(e.name)}</b><div class="muted">${esc(e.role || '')} ${e.reg ? '· Mat. ' + esc(e.reg) : ''}</div></td>
+    <td>${(e.mode || db.settings.defaultMode) === 'fixed' ? 'Fixo<div class="muted">' + empSchedule(e).join(' · ') + '</div>' : 'Automático'}</td>
+    <td>${e.active ? '<span class="pill ok">Ativo</span>' : '<span class="pill warn">Inativo</span>'}</td>
+    <td><button class="btn sm sec" data-e="${e.id}">Editar</button></td></tr>`).join('');
+  $('#main').innerHTML = `<div class="card"><div class="row" style="justify-content:space-between"><h3>Funcionários</h3><button class="btn" id="add">+ Novo funcionário</button></div>
+    ${db.employees.length ? `<div class="tablewrap"><table><tr><th></th><th>Nome</th><th>Registro</th><th>Status</th><th></th></tr>${rows}</table></div>` : '<p class="muted">Nenhum funcionário ainda.</p>'}</div>`;
+  $('#add').onclick = () => empForm();
+  document.querySelectorAll('[data-e]').forEach(b => b.onclick = () => empForm(db.employees.find(e => e.id === b.dataset.e)));
+}
+function empForm(emp) {
+  const isNew = !emp; emp = emp || { id: uid(), active: true, mode: db.settings.defaultMode, schedule: [...db.settings.defaultSchedule] };
+  let photo = emp.photo || '', descs = getDescs(emp).slice(), stream = null;
+  const sch = emp.schedule && emp.schedule.length === 4 ? emp.schedule : db.settings.defaultSchedule;
+  const m = modal(`<h3>${isNew ? 'Novo funcionário' : 'Editar funcionário'}</h3>
+    <form id="f">
+      <div class="row" style="align-items:flex-start">
+        <div style="flex:0 0 120px"><img id="prev" class="avatar" style="width:120px;height:120px;border-radius:16px" src="${photo}"><div id="fstat" class="muted" style="font-size:.8rem;margin-top:.3rem">${getDescs(emp).length ? '✔ ' + getDescs(emp).length + ' amostra(s) de rosto' : 'sem foto'}</div></div>
+        <div style="flex:1;min-width:180px" class="row">
+          <button type="button" class="btn sec sm" id="upl">Enviar foto</button>
+          <button type="button" class="btn sec sm" id="cam">Usar câmera</button>
+          <button type="button" class="btn sec sm" id="clr">Limpar rosto</button>
+          <input type="file" id="file" accept="image/*" multiple class="hidden">
+          <div class="muted" style="font-size:.78rem;flex-basis:100%">Dica: cadastre 2 ou 3 fotos (de frente, boa luz, com e sem óculos/barba se usar). Quanto mais amostras, melhor o reconhecimento.</div>
+        </div>
+      </div>
+      <div id="camBox" class="hidden" style="margin-top:.6rem"><video id="v" playsinline muted></video><button type="button" class="btn" id="snap" style="width:100%;margin-top:.4rem">Capturar</button></div>
+      <label>Nome completo</label><input name="name" required value="${esc(emp.name || '')}">
+      <div class="grid2"><div><label>Matrícula</label><input name="reg" value="${esc(emp.reg || '')}"></div><div><label>Cargo</label><input name="role" value="${esc(emp.role || '')}"></div></div>
+      <div class="grid2"><div><label>CPF (opcional)</label><input name="cpf" value="${esc(emp.cpf || '')}"></div><div><label>E-mail (opcional)</label><input name="email" type="email" value="${esc(emp.email || '')}"></div></div>
+      <label>Modo de registro</label>
+      <select name="mode"><option value="auto" ${(emp.mode) === 'auto' ? 'selected' : ''}>Automático (marcações em sequência)</option><option value="fixed" ${emp.mode === 'fixed' ? 'selected' : ''}>Horários fixos (jornada definida)</option></select>
+      <div id="sched" class="${emp.mode === 'fixed' ? '' : 'hidden'}">
+        <label>Horários da jornada</label>
+        <div class="grid4">${sch.map((t, i) => `<div><div class="muted" style="font-size:.7rem">${SLOT_NAMES[i]}</div><input type="time" name="s${i}" value="${t}"></div>`).join('')}</div>
+      </div>
+      <label><input type="checkbox" name="active" ${emp.active ? 'checked' : ''} style="width:auto"> Funcionário ativo</label>
+      <div class="err" id="err"></div>
+      <div class="row" style="margin-top:.6rem"><button class="btn">Salvar</button><button type="button" class="btn sec" id="c">Cancelar</button>
+        ${isNew ? '' : '<button type="button" class="btn danger" id="del" style="margin-left:auto">Excluir</button>'}</div>
+    </form>`);
+  const closeAll = () => { stopCam(stream); m.close(); };
+  m.addEventListener('close', () => stopCam(stream));
+  $('#c', m).onclick = closeAll;
+  $('[name=mode]', m).onchange = e => $('#sched', m).classList.toggle('hidden', e.target.value !== 'fixed');
+  const statTxt = () => descs.length ? '✔ ' + descs.length + (descs.length > 1 ? ' amostras' : ' amostra') + ' de rosto' + (descs.length < 3 ? ' — adicione mais 1 ou 2 fotos para reconhecer melhor' : '') : 'sem foto';
+  const setPhoto = async source => {
+    const st = $('#fstat', m); st.textContent = 'Analisando rosto…';
+    try {
+      const big = shrink(source, 800);
+      await loadModels();
+      const n = (await faceapi.detectAllFaces(big, new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.6 }))).length;
+      if (n > 1) { st.textContent = '✖ Foram encontrados ' + n + ' rostos na foto. Use uma foto só da pessoa, para não cadastrar o rosto errado.'; return; }
+      const r = await detectForEnroll(big);
+      if (!r) { st.textContent = '✖ Rosto não encontrado. Use foto de frente, bem iluminada, com o rosto grande e sem óculos escuros ou boné.'; return; }
+      if (descs.length >= 5) descs.shift();
+      descs.push(Array.from(r.descriptor));
+      photo = faceThumb(big, r.detection.box); $('#prev', m).src = photo; st.textContent = statTxt();
+    } catch (e) { st.textContent = '✖ ' + (e && e.message ? e.message : 'Erro ao analisar a foto.'); }
+  };
+  $('#clr', m).onclick = () => { descs = []; photo = ''; $('#prev', m).removeAttribute('src'); $('#fstat', m).textContent = statTxt(); };
+  $('#upl', m).onclick = () => $('#file', m).click();
+  $('#file', m).onchange = async e => {
+    const files = [...e.target.files]; e.target.value = '';
+    for (const f of files) {
+      let img; try { img = await fileToImg(f); } catch (x) { $('#fstat', m).textContent = '✖ Não consegui abrir a imagem. Use JPG ou PNG (fotos HEIC do iPhone não funcionam: tire pela câmera).'; continue; }
+      await setPhoto(img);
+    }
+  };
+  $('#cam', m).onclick = async () => {
+    try { $('#camBox', m).classList.remove('hidden'); stream = await startCam($('#v', m)); loadModels().catch(() => {}); }
+    catch (e) { $('#err', m).textContent = e.message; }
+  };
+  $('#snap', m).onclick = async () => { await setPhoto($('#v', m)); stopCam(stream); stream = null; $('#camBox', m).classList.add('hidden'); };
+  m.addEventListener('close', () => { for (const el of m.querySelectorAll('img')) if (el.src.startsWith('blob:')) URL.revokeObjectURL(el.src); });
+  if (!isNew) $('#del', m).onclick = () => {
+    if (!confirm('Excluir este funcionário e todas as suas marcações?')) return;
+    db.employees = db.employees.filter(e => e.id !== emp.id); db.punches = db.punches.filter(p => p.empId !== emp.id); db.bankAdj = db.bankAdj.filter(a => a.empId !== emp.id); save(); closeAll(); route();
+  };
+  $('#f', m).onsubmit = ev => {
+    ev.preventDefault(); const f = Object.fromEntries(new FormData(ev.target));
+    if (!descs.length) { $('#err', m).textContent = 'Cadastre uma foto com o rosto visível.'; return; }
+    Object.assign(emp, { name: f.name.trim(), reg: f.reg, role: f.role, cpf: f.cpf, email: f.email, mode: f.mode, active: !!f.active, photo, descs,
+      schedule: [f.s0, f.s1, f.s2, f.s3].map((v, i) => v || sch[i]) });
+    delete emp.descriptor;
+    if (isNew) db.employees.push(emp); save(); closeAll(); route();
+  };
+}
+
+/* ---------- Relatório ---------- */
+let relState = { month: null, emp: '' };
+function tabRel() {
+  const now = new Date(); if (!relState.month) relState.month = now.getFullYear() + '-' + pad(now.getMonth() + 1);
+  if (!relState.emp && db.employees.length) relState.emp = db.employees[0].id;
+  const months = []; const lim = Math.min(6, db.settings.retention);
+  for (let i = 0; i < lim; i++) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); months.push(d.getFullYear() + '-' + pad(d.getMonth() + 1)); }
+  if (!months.includes(relState.month)) relState.month = months[0];
+  $('#main').innerHTML = `<div class="card"><div class="row noprint">
+    <select id="rm" style="max-width:180px">${months.map(m => `<option value="${m}" ${m === relState.month ? 'selected' : ''}>${m.slice(5)}/${m.slice(0, 4)}</option>`).join('')}</select>
+    <select id="re" style="max-width:260px">${db.employees.map(e => `<option value="${e.id}" ${e.id === relState.emp ? 'selected' : ''}>${esc(e.name)}</option>`).join('')}</select>
+    <span style="flex:1"></span><button class="btn sec" id="addp">+ Ajuste manual</button><button class="btn sec" id="csv">CSV</button><button class="btn" id="prt">Imprimir / PDF</button></div>
+    <div id="rep" style="margin-top:1rem"></div></div>`;
+  $('#rm').onchange = e => { relState.month = e.target.value; tabRel(); };
+  $('#re').onchange = e => { relState.emp = e.target.value; tabRel(); };
+  $('#prt').onclick = () => window.print();
+  $('#csv').onclick = exportCsv;
+  $('#addp').onclick = manualPunch;
+  renderReport();
+}
+/* cálculo de um dia: horas trabalhadas e saldo (+ extra / − atraso) */
+function dayCalc(emp, dt, ps) {
+  const sched = empSchedule(emp), tol = +db.settings.tolerance;
+  const weekend = dt.getDay() === 0 || dt.getDay() === 6;
+  const slots = [0, 1, 2, 3].map(s => ps.find(p => p.slot === s));
+  const t = slots.map(p => p ? new Date(p.ts) : null);
+  const full = t.every(Boolean); let w = 0;
+  if (t[0] && t[1]) w += (t[1] - t[0]) / 60000; if (t[2] && t[3]) w += (t[3] - t[2]) / 60000;
+  let exp = sched ? (toMin(sched[1]) - toMin(sched[0])) + (toMin(sched[3]) - toMin(sched[2])) : db.settings.dailyHours * 60;
+  if (weekend && db.settings.weekendExtra) exp = 0;
+  let bal = null;
+  if (ps.length && full) { bal = w - exp; if (exp > 0 && Math.abs(bal) <= tol) bal = 0; }
+  return { slots, t, full, w, weekend, exp, bal };
+}
+function computeMonth(empId, month) {
+  const emp = db.employees.find(e => e.id === empId); if (!emp) return null;
+  const [Y, M] = month.split('-').map(Number); const days = new Date(Y, M, 0).getDate();
+  const sched = empSchedule(emp);
+  const out = []; let worked = 0, incomplete = 0, balance = 0;
+  for (let d = 1; d <= days; d++) {
+    const dt = new Date(Y, M - 1, d), key = dayKey(dt), ps = empPunchesOn(empId, key);
+    const c = dayCalc(emp, dt, ps);
+    if (ps.length) { worked += c.w; if (c.full) balance += c.bal; else incomplete++; }
+    out.push({ dt, key, ps, slots: c.slots, w: c.w, full: c.full, weekend: c.weekend, bal: c.bal });
+  }
+  return { emp, days: out, worked, incomplete, balance, sched };
+}
+
+/* =====================  BANCO DE HORAS  ===================== */
+function dayGroups(empId) {
+  const m = {}; db.punches.forEach(p => { if (p.empId !== empId) return; const k = dayKey(new Date(p.ts)); (m[k] = m[k] || []).push(p); }); return m;
+}
+function bankMonths(emp) {
+  const g = dayGroups(emp.id), months = {};
+  for (const k in g) { const [y, mo, d] = k.split('-').map(Number); const c = dayCalc(emp, new Date(y, mo - 1, d), g[k]); if (c.bal != null) months[k.slice(0, 7)] = (months[k.slice(0, 7)] || 0) + c.bal; }
+  return months;
+}
+function bankBalance(emp) {
+  let b = +emp.bankBase || 0; const mm = bankMonths(emp);
+  for (const k in mm) b += mm[k];
+  db.bankAdj.filter(a => a.empId === emp.id).forEach(a => b += a.minutes);
+  return Math.round(b);
+}
+const fmtBank = m => (m > 0 ? '+' : '') + fmtDur(m);
+const bankColor = m => m > 0 ? 'var(--ok)' : m < 0 ? 'var(--danger)' : 'var(--muted)';
+function parseHM(s) { const m = /^([+-]?)(\d{1,3}):([0-5]\d)$/.exec((s || '').trim()); return m ? (m[1] === '-' ? -1 : 1) * (+m[2] * 60 + +m[3]) : null; }
+
+function tabBanco(cur) {
+  const rows = db.employees.map(e => { const b = bankBalance(e); return `<tr>
+    <td><b>${esc(e.name)}</b>${e.active ? '' : ' <span class="pill warn">Inativo</span>'}</td>
+    <td style="font-size:1.1rem;font-weight:700;color:${bankColor(b)}">${fmtBank(b)} h</td>
+    <td class="row"><button class="btn sm sec" data-ex="${e.id}">Extrato</button><button class="btn sm" data-aj="${e.id}">Ajustar</button></td></tr>`; }).join('');
+  $('#main').innerHTML = `<div class="card"><h3>Banco de horas</h3>
+    <p class="muted" style="margin-top:0">Horas além da jornada somam (+). Atrasos e saídas antecipadas subtraem (−). O saldo é acumulado mês a mês e fica guardado mesmo depois que as marcações antigas são apagadas. Só dias com as 4 marcações entram no cálculo.</p>
+    ${db.employees.length ? `<div class="tablewrap"><table><tr><th>Funcionário</th><th>Saldo</th><th></th></tr>${rows}</table></div>` : '<p class="muted">Nenhum funcionário cadastrado.</p>'}</div>`;
+  document.querySelectorAll('[data-aj]').forEach(b => b.onclick = () => bankAdjForm(db.employees.find(e => e.id === b.dataset.aj), cur));
+  document.querySelectorAll('[data-ex]').forEach(b => b.onclick = () => bankStatement(db.employees.find(e => e.id === b.dataset.ex), cur));
+}
+function bankAdjForm(emp, cur) {
+  const bal = bankBalance(emp);
+  const m = modal(`<h3>Ajustar banco de horas</h3><p style="margin-top:0"><b>${esc(emp.name)}</b> · saldo atual <b style="color:${bankColor(bal)}">${fmtBank(bal)} h</b></p>
+    <form id="f"><label>Tipo de ajuste</label>
+    <select name="kind"><option value="add">Crédito (+) — somar horas</option><option value="sub">Débito (−) — descontar horas</option><option value="set">Definir saldo total</option></select>
+    <label id="hl">Horas (hh:mm)</label><input name="hm" required placeholder="ex.: 02:30" inputmode="numeric">
+    <label>Data de referência</label><input type="date" name="date" required value="${dayKey(new Date())}">
+    <label>Motivo</label><input name="note" required placeholder="ex.: folga compensada, atestado, hora extra autorizada">
+    <div class="err" id="err"></div>
+    <div class="row" style="margin-top:.6rem"><button class="btn">Aplicar</button><button type="button" class="btn sec" id="c">Cancelar</button></div></form>
+    <p class="muted" style="font-size:.8rem">Em "Definir saldo total" use sinal para negativo, ex.: -03:00.</p>`);
+  $('#c', m).onclick = m.close;
+  $('[name=kind]', m).onchange = e => { $('#hl', m).textContent = e.target.value === 'set' ? 'Novo saldo (hh:mm, aceita -hh:mm)' : 'Horas (hh:mm)'; };
+  $('#f', m).onsubmit = ev => {
+    ev.preventDefault(); const f = Object.fromEntries(new FormData(ev.target)); let v = parseHM(f.hm);
+    if (v === null || (f.kind !== 'set' && v < 0)) { $('#err', m).textContent = 'Informe as horas no formato hh:mm (ex.: 02:30).'; return; }
+    let minutes = f.kind === 'add' ? v : f.kind === 'sub' ? -v : v - bankBalance(emp);
+    const note = f.kind === 'set' ? f.note + ' (saldo definido para ' + fmtBank(v) + ')' : f.note;
+    if (!minutes) { $('#err', m).textContent = 'Esse ajuste não altera o saldo.'; return; }
+    db.bankAdj.push({ id: uid(), empId: emp.id, date: f.date, minutes, note, by: cur.name, at: new Date().toISOString() });
+    save(); m.close(); toast('Banco de horas atualizado.'); viewAdmin(cur);
+  };
+}
+function bankStatement(emp, cur) {
+  const mm = bankMonths(emp), keys = Object.keys(mm).sort(); const adj = db.bankAdj.filter(a => a.empId === emp.id).sort((a, b) => a.date.localeCompare(b.date));
+  const bal = bankBalance(emp);
+  const line = (l, v, extra = '') => `<tr><td>${l}</td><td style="text-align:right;color:${bankColor(v)};font-weight:600">${fmtBank(v)}</td><td>${extra}</td></tr>`;
+  const m = modal(`<h3>Extrato — ${esc(emp.name)}</h3>
+    <div class="tablewrap"><table>
+      ${emp.bankBase ? line('Saldo anterior (meses já removidos do histórico)', Math.round(emp.bankBase)) : ''}
+      ${keys.map(k => line('Marcações de ' + k.slice(5) + '/' + k.slice(0, 4), Math.round(mm[k]))).join('')}
+      ${adj.map(a => line('Ajuste ' + a.date.split('-').reverse().join('/') + ' — ' + esc(a.note) + ' <span class="muted">(' + esc(a.by) + ')</span>', a.minutes, `<button class="btn sm sec" data-rm="${a.id}">×</button>`)).join('')}
+      ${!emp.bankBase && !keys.length && !adj.length ? '<tr><td class="muted">Sem movimentações.</td></tr>' : ''}
+      <tr><td><b>Saldo atual</b></td><td style="text-align:right;font-size:1.1rem;font-weight:800;color:${bankColor(bal)}">${fmtBank(bal)}</td><td></td></tr></table></div>
+    <div class="row" style="margin-top:.8rem"><button class="btn sec" id="c">Fechar</button></div>`);
+  $('#c', m).onclick = m.close;
+  m.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { if (confirm('Remover este ajuste?')) { db.bankAdj = db.bankAdj.filter(a => a.id !== b.dataset.rm); save(); m.close(); viewAdmin(cur); } });
+}
+function renderReport() {
+  const r = computeMonth(relState.emp, relState.month); const el = $('#rep');
+  if (!r) { el.innerHTML = '<p class="muted">Cadastre um funcionário para gerar relatórios.</p>'; return; }
+  const [Y, M] = relState.month.split('-');
+  const rows = r.days.map(d => `<tr style="${d.weekend ? 'opacity:.6' : ''}">
+    <td>${pad(d.dt.getDate())}/${M} <span class="muted">${WD[d.dt.getDay()]}</span></td>
+    ${d.slots.map((p, i) => `<td>${p ? `<span class="chip ${p.via === 'manual' ? 'man' : ''}" title="${p.via === 'manual' ? 'Ajuste manual' : 'Reconhecimento facial'}">${hhmm(new Date(p.ts))}${p.via === 'manual' ? '*' : ''}<button class="noprint" data-del="${p.id}" title="Remover">×</button></span>` : ''}</td>`).join('')}
+    <td>${d.ps.length ? fmtDur(d.w) : ''}</td>
+    <td>${d.ps.length ? (d.full ? (d.bal === 0 ? '<span class="muted">00:00</span>' : `<span style="color:var(--${d.bal > 0 ? 'ok' : 'danger'})">${d.bal > 0 ? '+' : ''}${fmtDur(d.bal)}</span>`) : '<span class="pill warn">incompleto</span>') : ''}</td></tr>`).join('');
+  el.innerHTML = `<div class="row" style="justify-content:space-between;align-items:flex-start">
+      <div><h3 style="margin:0">Folha de ponto — ${M}/${Y}</h3><div>${esc(r.emp.name)} ${r.emp.reg ? '· Mat. ' + esc(r.emp.reg) : ''} ${r.emp.role ? '· ' + esc(r.emp.role) : ''}</div>
+      <div class="muted">${esc(db.settings.company)} · Jornada: ${r.sched ? r.sched.join(' / ') : 'automática (' + db.settings.dailyHours + 'h/dia)'}</div></div>${logoHtml()}</div>
+    <div class="tablewrap" style="margin-top:.8rem"><table><tr><th>Dia</th>${SLOT_NAMES.map(n => `<th>${n}</th>`).join('')}<th>Trabalhado</th><th>Saldo</th></tr>${rows}</table></div>
+    <div class="row" style="margin-top:1rem;gap:2rem"><div><div class="muted">Total trabalhado</div><div class="stat">${fmtDur(r.worked)}</div></div>
+      <div><div class="muted">Saldo (dias completos)</div><div class="stat" style="color:var(--${r.balance >= 0 ? 'ok' : 'danger'})">${r.balance > 0 ? '+' : ''}${fmtDur(r.balance)}</div></div>
+      <div><div class="muted">Dias incompletos</div><div class="stat">${r.incomplete}</div></div>
+      <div><div class="muted">Banco de horas acumulado</div><div class="stat" style="color:${bankColor(bankBalance(r.emp))}">${fmtBank(bankBalance(r.emp))}</div></div></div>
+    <p class="muted" style="font-size:.8rem">* marcação inserida manualmente pelo gestor. Tolerância de ${db.settings.tolerance} min por dia.</p>
+    <div class="row" style="margin-top:2.5rem"><div style="flex:1;border-top:1px solid var(--text);text-align:center;padding-top:.3rem">Funcionário</div><div style="flex:1;border-top:1px solid var(--text);text-align:center;padding-top:.3rem">Gestor</div></div>`;
+  el.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { if (confirm('Remover esta marcação?')) { db.punches = db.punches.filter(p => p.id !== b.dataset.del); save(); renderReport(); } });
+}
+function exportCsv() {
+  const r = computeMonth(relState.emp, relState.month); if (!r) return;
+  const L = [['Dia', ...SLOT_NAMES, 'Trabalhado', 'Saldo'].join(';')];
+  r.days.forEach(d => L.push([dayKey(d.dt), ...d.slots.map(p => p ? hhmm(new Date(p.ts)) : ''), d.ps.length ? fmtDur(d.w) : '', d.bal != null ? fmtDur(d.bal) : ''].join(';')));
+  L.push(['TOTAL', '', '', '', '', fmtDur(r.worked), fmtDur(r.balance)].join(';'));
+  download('ponto_' + r.emp.name.replace(/\W+/g, '_') + '_' + relState.month + '.csv', '\ufeff' + L.join('\n'), 'text/csv');
+}
+function download(name, content, type) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([content], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function manualPunch() {
+  const m = modal(`<h3>Ajuste manual de marcação</h3><form id="f">
+    <label>Data</label><input type="date" name="date" required value="${relState.month}-01">
+    <label>Horário</label><input type="time" name="time" required>
+    <label>Tipo</label><select name="slot">${SLOT_NAMES.map((n, i) => `<option value="${i}">${n}</option>`).join('')}</select>
+    <div class="row" style="margin-top:.8rem"><button class="btn">Adicionar</button><button type="button" class="btn sec" id="c">Cancelar</button></div></form>`);
+  $('#c', m).onclick = m.close;
+  $('#f', m).onsubmit = ev => {
+    ev.preventDefault(); const f = Object.fromEntries(new FormData(ev.target)); const ts = new Date(f.date + 'T' + f.time);
+    if (db.punches.some(p => p.empId === relState.emp && dayKey(new Date(p.ts)) === f.date && p.slot === +f.slot)) { toast('Já existe marcação desse tipo nesse dia. Remova-a primeiro.'); return; }
+    db.punches.push({ id: uid(), empId: relState.emp, ts: ts.toISOString(), slot: +f.slot, via: 'manual' }); save(); m.close(); tabRel();
+  };
+}
+
+/* ---------- Usuários ---------- */
+function tabUsers(cur) {
+  $('#main').innerHTML = `<div class="card"><div class="row" style="justify-content:space-between"><h3>Usuários do painel</h3><button class="btn" id="add">+ Novo usuário</button></div>
+    <div class="tablewrap"><table><tr><th>Nome</th><th>Login</th><th>E-mail</th><th></th></tr>
+    ${db.users.map(u => `<tr><td>${esc(u.name)}</td><td>${esc(u.username)}</td><td>${esc(u.email || '—')}</td>
+      <td class="row"><button class="btn sm sec" data-pw="${u.id}">Redefinir senha</button>${u.id !== cur.id ? `<button class="btn sm danger" data-rm="${u.id}">Excluir</button>` : ''}</td></tr>`).join('')}</table></div></div>`;
+  $('#add').onclick = () => {
+    const m = modal(`<h3>Novo usuário</h3><form id="f">
+      <label>Nome</label><input name="name" required><label>Usuário (login)</label><input name="username" required autocapitalize="none">
+      <label>E-mail (para recuperação de senha)</label><input name="email" type="email" placeholder="opcional">
+      <label>Senha inicial</label><input name="password" type="password" minlength="6" required>
+      <div class="err" id="err"></div><div class="row" style="margin-top:.6rem"><button class="btn">Criar</button><button type="button" class="btn sec" id="c">Cancelar</button></div></form>`);
+    $('#c', m).onclick = m.close;
+    $('#f', m).onsubmit = async ev => {
+      ev.preventDefault(); const f = Object.fromEntries(new FormData(ev.target));
+      if (db.users.some(u => u.username === f.username.trim().toLowerCase())) { $('#err', m).textContent = 'Esse login já existe.'; return; }
+      const r = await makeUser(f, 'admin'); db.users.push(r.user); save(); m.close(); showRecoveryKey(r.key, () => tabUsers(cur) || viewAdmin(cur));
+    };
+  };
+  document.querySelectorAll('[data-pw]').forEach(b => b.onclick = async () => {
+    const pw = prompt('Nova senha (mín. 6 caracteres):'); if (!pw || pw.length < 6) return;
+    const u = db.users.find(x => x.id === b.dataset.pw); u.salt = uid(); u.pass = await hash(pw, u.salt); save(); toast('Senha redefinida.');
+  });
+  document.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { if (confirm('Excluir este usuário?')) { db.users = db.users.filter(u => u.id !== b.dataset.rm); save(); viewAdmin(cur); } });
+}
+
+/* ---------- Configurações ---------- */
+function tabCfg() {
+  const s = db.settings;
+  $('#main').innerHTML = `<div class="card"><h3>Empresa</h3>
+    <label>Nome da empresa</label><input id="co" value="${esc(s.company)}">
+    <label>Logo da empresa</label>
+    <div class="row">${s.logo ? `<img class="logo" src="${s.logo}">` : '<span class="muted">Nenhuma logo</span>'}
+      <button class="btn sec sm" id="lg">Enviar logo</button>${s.logo ? '<button class="btn sec sm" id="lgx">Remover</button>' : ''}<input type="file" id="lgf" accept="image/*" class="hidden"></div></div>
+    <div class="card" style="margin-top:1rem"><h3>Tema</h3>
+      <div class="row">${[['light', '☀️ Claro'], ['dark', '🌙 Escuro'], ['system', '📱 Automático (sistema)']].map(t => `<button class="btn ${s.theme === t[0] ? '' : 'sec'}" data-th="${t[0]}">${t[1]}</button>`).join('')}</div></div>
+    <div class="card" style="margin-top:1rem"><h3>Ponto</h3>
+      <div class="grid2"><div><label>Modo padrão para novos funcionários</label><select id="dm"><option value="auto" ${s.defaultMode === 'auto' ? 'selected' : ''}>Automático</option><option value="fixed" ${s.defaultMode === 'fixed' ? 'selected' : ''}>Horários fixos</option></select></div>
+      <div><label>Jornada diária no modo automático (horas)</label><input id="dh" type="number" min="1" max="12" step="0.5" value="${s.dailyHours}"></div></div>
+      <label>Horários fixos padrão</label><div class="grid4">${s.defaultSchedule.map((t, i) => `<div><div class="muted" style="font-size:.7rem">${SLOT_NAMES[i]}</div><input type="time" data-ds="${i}" value="${t}"></div>`).join('')}</div>
+      <div class="grid2"><div><label>Tolerância diária (minutos)</label><input id="tl" type="number" min="0" max="60" value="${s.tolerance}"></div>
+      <div><label>Guardar histórico por (meses, máx. 6)</label><input id="rt" type="number" min="1" max="6" value="${s.retention}"></div></div>
+      <label><input type="checkbox" id="we" ${s.weekendExtra ? 'checked' : ''} style="width:auto"> Trabalho em sábado/domingo conta 100% como hora extra no banco</label>
+      <button class="btn" id="sv" style="margin-top:.8rem">Salvar configurações</button></div>
+    <div class="card" style="margin-top:1rem"><h3>Backup</h3><p class="muted" style="margin-top:0">Os dados ficam neste aparelho/navegador. Faça backup com frequência.</p>
+      <div class="row"><button class="btn sec" id="bk">Exportar backup</button><button class="btn sec" id="rs">Restaurar backup</button><input type="file" id="rsf" accept=".json" class="hidden"></div></div>`;
+  $('#lg').onclick = () => $('#lgf').click();
+  $('#lgf').onchange = async e => { if (!e.target.files[0]) return; const c = shrink(await fileToImg(e.target.files[0]), 400); s.logo = c.toDataURL('image/png'); save(); route(); };
+  if ($('#lgx')) $('#lgx').onclick = () => { s.logo = ''; save(); route(); };
+  document.querySelectorAll('[data-th]').forEach(b => b.onclick = () => { s.theme = b.dataset.th; save(); applyTheme(); route(); });
+  $('#sv').onclick = () => {
+    s.company = $('#co').value.trim(); s.defaultMode = $('#dm').value; s.dailyHours = +$('#dh').value || 8; s.tolerance = +$('#tl').value || 0;
+    s.weekendExtra = $('#we').checked; s.retention = Math.min(6, Math.max(1, +$('#rt').value || 6)); document.querySelectorAll('[data-ds]').forEach(i => s.defaultSchedule[+i.dataset.ds] = i.value || s.defaultSchedule[+i.dataset.ds]);
+    save(); purgeOld(); toast('Configurações salvas.'); route();
+  };
+  $('#bk').onclick = () => download('backup_ponto_' + dayKey(new Date()) + '.json', JSON.stringify(db), 'application/json');
+  $('#rs').onclick = () => $('#rsf').click();
+  $('#rsf').onchange = async e => {
+    try { const d = JSON.parse(await e.target.files[0].text()); if (!d.users || !d.employees) throw 0; if (!confirm('Substituir todos os dados atuais pelo backup?')) return; db = Object.assign(defaultDB(), d); save(); session = null; setSession(null); route(); }
+    catch (x) { toast('Arquivo de backup inválido.'); }
+  };
+}
+
+/* ---------- Quiosque (tela de bater ponto) ---------- */
+function viewKiosk() {
+  root.innerHTML = `<div id="kiosk">${logoHtml()}<div style="font-size:1.3rem;font-weight:700">${esc(db.settings.company || '')}</div>
+    <div id="clock"></div><div id="date" class="muted" style="font-size:1.2rem"></div>
+    <button class="btn bigbtn" id="punch">📷 Bater ponto</button>
+    <div class="recent card"><div class="muted" style="font-size:.8rem">ÚLTIMOS REGISTROS</div><div id="rec"></div></div>
+    <button class="btn sec sm" id="exit" style="margin-top:1rem">Sair do modo ponto (gestor)</button></div>`;
+  const tick = () => {
+    const d = new Date(); $('#clock').textContent = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+    $('#date').textContent = d.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+  }; tick(); kioskTimer = setInterval(tick, 1000);
+  const recent = () => {
+    const list = db.punches.filter(p => dayKey(new Date(p.ts)) === dayKey(new Date())).sort((a, b) => b.ts.localeCompare(a.ts)).slice(0, 5);
+    $('#rec').innerHTML = list.length ? list.map(p => { const e = db.employees.find(x => x.id === p.empId); return `<div><span>${esc(e ? e.name : '?')}</span><span>${SLOT_NAMES[p.slot]} · <b>${hhmm(new Date(p.ts))}</b></span></div>`; }).join('') : '<div class="muted">Nenhum registro hoje.</div>';
+  }; recent();
+  loadModels().catch(() => {});
+  $('#punch').onclick = () => punchFlow(recent);
+  $('#exit').onclick = async () => {
+    const pw = prompt('Senha do gestor para sair:'); if (!pw) return;
+    const u = db.users.find(x => x.id === session.userId);
+    if (await hash(pw, u.salt) === u.pass) { session.kiosk = false; setSession(session); route(); } else toast('Senha incorreta.');
+  };
+}
+function punchFlow(done) {
+  const m = modal(`<h3 style="text-align:center">Olhe para a câmera</h3><div class="ring" id="ring"><video id="v" playsinline muted></video></div>
+    <div id="st" style="text-align:center;margin:.7rem 0;font-weight:600">Iniciando câmera…</div>
+    <button class="btn sec" id="c" style="width:100%">Cancelar</button>`);
+  let stream, alive = true, last = null, hits = 0;
+  const end = () => { alive = false; stopCam(stream); m.close(); done && done(); };
+  m.addEventListener('close', () => { alive = false; stopCam(stream); });
+  $('#c', m).onclick = end;
+  (async () => {
+    try {
+      stream = await startCam($('#v', m)); $('#st', m).textContent = 'Carregando reconhecimento…'; await loadModels();
+      $('#st', m).textContent = 'Procurando rosto…'; let misses = 0, errs = 0;
+      while (alive) {
+        let r = null;
+        try { r = await faceapi.detectSingleFace($('#v', m), detOpts()).withFaceLandmarks().withFaceDescriptor(); errs = 0; }
+        catch (err) { if (++errs >= 5) { $('#st', m).textContent = 'Erro no reconhecimento: ' + (err && err.message ? err.message : 'tente recarregar a página.'); $('#st', m).style.color = 'var(--danger)'; return; } }
+        if (!alive) return;
+        if (!r) { hits = 0; last = null; $('#st', m).style.color = ''; $('#st', m).textContent = 'Nenhum rosto detectado… aproxime-se e olhe para a câmera.'; }
+        else {
+          const e = matchFace(r.descriptor);
+          if (!e) { hits = 0; last = null; if (++misses > 12) { $('#st', m).textContent = 'Rosto não reconhecido. Tente de novo ou fale com o gestor.'; $('#st', m).style.color = 'var(--danger)'; } else $('#st', m).textContent = 'Reconhecendo…'; }
+          else {
+            if (last === e.id) hits++; else { last = e.id; hits = 1; }
+            $('#st', m).textContent = 'Reconhecendo…';
+            if (hits >= 2) {
+              const res = registerPunch(e);
+              $('#ring', m).classList.add('ok');
+              if (res.error) { $('#st', m).innerHTML = `<span style="color:var(--warn)">${esc(e.name)}: ${esc(res.error)}</span>`; }
+              else { const p = res.punch; $('#st', m).innerHTML = `<span style="color:var(--ok);font-size:1.2rem">✔ ${esc(e.name)}<br>${SLOT_NAMES[p.slot]} às ${hhmm(new Date(p.ts))}${p.slot === 3 ? '<br><small>Banco de horas: ' + fmtBank(bankBalance(e)) + '</small>' : ''}</span>`; }
+              alive = false; stopCam(stream); $('#c', m).textContent = 'Fechar'; setTimeout(() => { if (document.body.contains(m)) end(); }, 3500); return;
+            }
+          }
+        }
+        await new Promise(r => setTimeout(r, 250));
+      }
+    } catch (e) { $('#st', m).textContent = e.message || 'Erro ao acessar a câmera.'; $('#st', m).style.color = 'var(--danger)'; }
+  })();
+}
+
+/* =====================  INICIAR  ===================== */
+purgeOld(); route();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
