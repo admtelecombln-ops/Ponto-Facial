@@ -1,4 +1,4 @@
-const CACHE = 'ponto-v3';
+const CACHE = 'ponto-v4';
 const SHELL = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', e => {
